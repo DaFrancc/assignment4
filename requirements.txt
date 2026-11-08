@@ -1,0 +1,4 @@
+flask
+kubernetes
+pyyaml
+prometheus_client
