@@ -1,0 +1,6 @@
+AI tool used: Claude Code (Claude Opus 5.5)
+
+Questions asked:
+Which prometheus package do I get from DNF?
+I created the yaml file but it says it doesn't exist.
+What's the ip?
