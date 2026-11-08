@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greetings
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greetings
+  template:
+    metadata:
+      labels:
+        app: greetings
+    spec:
+      serviceAccountName: greetings
+      containers:
+        - name: greetings
+          image: fv3836-assignment4:latest
+          imagePullPolicy: Never
+          volumeMounts:
+            - name: greetings-config
+              mountPath: /hostfolder
+          ports:
+            - containerPort: 5001
+          env:
+            - name: GREETING
+              value: "Hello from assignment4."
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+      volumes:
+        - name: greetings-config
+          configMap:
+            name: greetings-config
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: greetings
+  labels:
+    app: greetings
+spec:
+  type: NodePort
+  selector:
+    app: greetings
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5001
+      nodePort: 32767
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: greetings-config
+  labels:
+    app: greetings
+data:
+  filenames.txt: |
+    application.py
+    Dockerfile
+    requirements.txt
+    README.txt
+    greetings.yaml
+    prometheus.yml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: greetings
+  labels:
+    app: greetings
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: greetings-reader-role
+  labels:
+    app: greetings
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "configmaps", "serviceaccounts"]
+    verbs: ["get", "list"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: greetings-reader-rolebinding
+  labels:
+    app: greetings
+subjects:
+  - kind: ServiceAccount
+    name: greetings
+    namespace: default
+roleRef:
+  kind: Role
+  name: greetings-reader-role
+  apiGroup: rbac.authorization.k8s.io
